@@ -5,7 +5,6 @@
 #include <cstdlib>
 #include <cstdlib>
 #include <windows.h>
-#include <fstream>
 
 int gameDim;    // Global gameDim because I want to use it everywhere \/-_-\/
 
@@ -13,7 +12,7 @@ void SetCursorPosition(int x, int y)                                // ---------
 {                                                                   //                      //
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);                  //  Makes the printing  //
     COORD pos = { static_cast<SHORT>(x), static_cast<SHORT>(y) };   //  smoother            //
-    SetConsoleCursorPosition(hOut, pos);                            //                      //
+    SetConsoleCursorPosition(hOut, pos);                            // (Idk how this works) //
 }                                                                   // -------------------- //
 
 // --------------------------- CLASS 1: POSTION ----------------------------- //
@@ -365,7 +364,7 @@ void Game::Run ()
         }
         snake.CheckCollision(gameOver);
 
-        Sleep(30);
+        Sleep(30);  // Set game speed in ms
     }
     board.GameOverScreen();
 }
@@ -374,8 +373,8 @@ void Game::Run ()
 
 int main ()
 {
-    srand(time(0));
-    Game game(20);
+    srand(time(0)); // Makes rand() give different vallues every time
+    Game game(20);  // 20 sets the board: 20x40
     game.Run();
         
     return 0;
