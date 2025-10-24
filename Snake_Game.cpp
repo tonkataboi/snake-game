@@ -6,7 +6,8 @@
 #include <cstdlib>
 #include <windows.h>
 
-int gameDim;    // Global gameDim because I want to use it everywhere \/-_-\/
+int gameDimH;   // Global gameDim because I want to use it everywhere \/-_-\/
+int gameDimW;   // H - height; W - width
 
 void SetCursorPosition(int x, int y)                                // -------------------- //
 {                                                                   //                      //
@@ -69,7 +70,7 @@ class Snake
                                 // (I want to freeze the game until Started = true) //
     public:
         // Constructor for snake
-        void Initialize(int dimension);
+        void Initialize(int dimensionH, int dimensionW);
 
         // Update input if necessary
         void Input();
@@ -89,11 +90,11 @@ class Snake
         void Grow();
 };
 
-void Snake::Initialize(int dimension)
+void Snake::Initialize(int dimensionH, int dimensionW)
 {
-    body.emplace_back(dimension, dimension/2);      // first 3 body parts + default direction
-    body.emplace_back(dimension, dimension/2 + 1);
-    body.emplace_back(dimension, dimension/2 + 2);
+    body.emplace_back(dimensionW/2, dimensionH/2);      // first 3 body parts + default direction
+    body.emplace_back(dimensionW/2, dimensionH/2 + 1);
+    body.emplace_back(dimensionW/2, dimensionH/2 + 2);
     direction = 'w';
 }
 void Snake::Input()
@@ -185,7 +186,7 @@ void Snake::CheckCollision(bool &gameOver)
 {
     int x, y;
     GetHead(x, y);
-    if (IsOnBody(1, x, y) || x <= 0 || x >= gameDim*2 - 1|| y <= 0 || y >= gameDim - 1)
+    if (IsOnBody(1, x, y) || x <= 0 || x >= gameDimW - 1|| y <= 0 || y >= gameDimH - 1)
     {
         gameOver = true;
     }
@@ -203,22 +204,22 @@ class Food
         Position f_place;
         int result = 0;
     public:
-        void Respawn(int dimension, Snake &snake);  // Respawn food on random place
+        void Respawn(int dimensionH, int dimensionW, Snake &snake);  // Respawn food on random place
         bool FoodTouched(Snake &snake);             // Check if food is eaten by snake
 
         void GetXY(int &x, int &y);
         int GetResult();
 };
 
-void Food::Respawn(int dimension, Snake &snake)
+void Food::Respawn(int dimensionH, int dimensionW, Snake &snake)
 {
     int randX;
     int randY;
 
     do
     {
-        randX = rand() % (dimension*2 - 2) + 1;
-        randY = rand() % (dimension - 2) + 1;
+        randX = rand() % (dimensionW - 2) + 1;
+        randY = rand() % (dimensionH - 2) + 1;
 
     }while (snake.IsOnBody(0, randX, randY));
 
@@ -338,16 +339,17 @@ class Game
         Food food;
         Board board;
     public:
-        Game(int dimension);    // Initialize objects
+        Game(int dimensionH, int dimensionW);    // Initialize objects
         void Run();             // Game loop
 };
 
-Game::Game (int dimension)
+Game::Game (int dimensionH, int dimensionW)
 {
-    gameDim = dimension;
-    board.SetSize(gameDim*2, gameDim);
-    snake.Initialize(gameDim);
-    food.Respawn(gameDim, snake);
+    gameDimH = dimensionH;
+    gameDimW = dimensionW;
+    board.SetSize(gameDimW, gameDimH);
+    snake.Initialize(gameDimH, gameDimW);
+    food.Respawn(gameDimH, gameDimW, snake);
 }
 void Game::Run ()
 {
@@ -360,7 +362,7 @@ void Game::Run ()
         if (food.FoodTouched(snake))
         {
             snake.Grow();
-            food.Respawn(gameDim, snake);
+            food.Respawn(gameDimH, gameDimW, snake);
         }
         snake.CheckCollision(gameOver);
 
@@ -374,7 +376,7 @@ void Game::Run ()
 int main ()
 {
     srand(time(0)); // Makes rand() give different vallues every time
-    Game game(20);  // 20 sets the board: 20x40
+    Game game(20, 40);  // Sets the board: 20x40
     game.Run();
         
     return 0;
